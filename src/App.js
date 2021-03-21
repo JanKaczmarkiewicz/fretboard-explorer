@@ -3,8 +3,17 @@ import './App.css';
 function UserList(props) {
     return (
         <table width={'100%'}>
+            <thead>
+                <tr>
+                    <th>image</th>
+                    <th>name</th>
+                    <th>surname</th>
+                    <th>country</th>
+                    <th>delete</th>
+                </tr>
+            </thead>
             <tbody>
-            <tr><th>image</th><th>name</th><th>surname</th><th>country</th><th>delete</th></tr>
+            
             </tbody>
         </table>
     );
