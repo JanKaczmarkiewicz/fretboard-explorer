@@ -1,6 +1,6 @@
 import './App.css';
 
-function UserList(props) {
+function UserList(props: any) {
     return (
         <table width={'100%'}>
             <thead>
