@@ -36,3 +36,15 @@
     transform: rotate(360deg);
   }
 }
+
+.row.row:hover {
+  background-color: coral; 
+}
+
+.colored-rows > :nth-child(odd) { 
+  background-color: beige;
+}
+
+.colored-rows > :nth-child(even) { 
+  background-color: #0ff;
+}
