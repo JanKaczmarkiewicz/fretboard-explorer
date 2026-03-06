@@ -22,8 +22,8 @@ const NotesCircle = () => {
                     display: "flex",
                     top: `calc(45% - ${150 * Math.cos(2 * i * Math.PI / NOTES_b.length)}px)`,
                     right: `calc(45% - ${150 * Math.sin(2 * i * Math.PI / NOTES_b.length)}px)`,
-                    width: 60,
-                    height: 60,
+                    width: 40,
+                    height: 40,
                 }}>{NOTES_b[noteIndex]}</div>
             })}
         </div >
