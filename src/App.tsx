@@ -3,8 +3,7 @@ import './App.css';
 import { NOTES_b } from './music';
 import Key from './Key';
 
-
-let indexC = 3;
+const indexC = NOTES_b.indexOf("C");
 
 const NotesCircle = () => {
     const [selectedNote, setSelectedNote] = useState<number | undefined>();
