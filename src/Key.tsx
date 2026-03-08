@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SCALES, NOTES_b, NOTES_h, STRINGS, SOLMISATION, colors } from "./music";
+import { SCALES, getNotes, STRINGS, SOLMISATION, colors } from "./music";
 import { arr } from "./utils";
 
 const BARS = arr(16);
@@ -29,15 +29,12 @@ const Key = ({ rootNote }: { rootNote: number }) => {
         </div>)}
     </div>
 
-    const notes = NOTES_b[rootNote][1] === "b" ? NOTES_b :
-        NOTES_b[rootNote][1] === "#" ? NOTES_h :
-            rootNote === 8 ? NOTES_b :
-                NOTES_h;
+    const notes = getNotes(rootNote, scaleName);
 
     return <>
-        <audio autoPlay loop src={`/drone/${NOTES_b[rootNote]}.mp3`}></audio>
+        <audio autoPlay loop src={`/drone/${notes[0]}.mp3`}></audio>
         <div style={{ display: "flex", gap: "20px", alignItems: "center", height: 44 }}>
-            <h3>{NOTES_b[rootNote]}</h3>
+            <h3>{notes[0]}</h3>
 
             <select id="scale" onChange={e => { setScaleName(e.target.value as unknown as typeof scaleName) }}>
                 {Object.keys(SCALES).map(key => <option key={key} value={key}>{key}</option>)}
@@ -76,19 +73,24 @@ const Key = ({ rootNote }: { rootNote: number }) => {
                 display: "flex", gap: "16px", alignItems: "center", justifyContent: "center",
             }}>
                 {BARS.map((index) => {
-                    const scale_index = SCALES[scaleName].indexOf((notes.length + s + index - rootNote) % notes.length);
+                    const noteIndex = (s + index) % notes.length;
+                    const i = (notes.length + noteIndex - rootNote) % notes.length;
+                    const scale_index = SCALES[scaleName].indexOf(i);
 
                     const label = {
-                        [NoteDisplay.Solmisation]: SOLMISATION[scale_index],
+                        [NoteDisplay.Solmisation]: SOLMISATION[i],
                         [NoteDisplay.Number]: scale_index + 1,
-                        [NoteDisplay.Note]: notes[(s + index) % notes.length]
+                        [NoteDisplay.Note]: notes[noteIndex]
                     }[noteDisplay]
 
                     return <div style={{
                         width: 40,
                         height: 24,
                         opacity: chordIndexes?.includes(scale_index) || !chordIndexes ? "100%" : "40%",
-                        backgroundColor: colors[SCALES[scaleName][scale_index]], alignItems: "center", justifyContent: "center", display: "flex"
+                        backgroundColor: colors[SCALES[scaleName][scale_index]],
+                        alignItems: "center",
+                        justifyContent: "center",
+                        display: "flex"
                     }}>
                         {scale_index !== -1 ? label : ""}
                     </div>
