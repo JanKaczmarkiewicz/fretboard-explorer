@@ -8,7 +8,7 @@ const indexC = NOTES_b.indexOf("C");
 const NotesCircle = () => {
     const [selectedNote, setSelectedNote] = useState<number | undefined>();
     return <>
-        <div style={{ position: "relative", width: 400, height: 400 }}>
+        <div style={{ position: "relative", width: 200, height: 200 }}>
             {Array(NOTES_b.length).fill(null).map((_, i) => {
                 const noteIndex = (indexC + i * 7) % NOTES_b.length;
                 return <div onClick={() => { setSelectedNote(noteIndex) }} style={{
@@ -19,8 +19,8 @@ const NotesCircle = () => {
                     alignItems: "center",
                     justifyContent: "center",
                     display: "flex",
-                    top: `calc(45% - ${150 * Math.cos(2 * i * Math.PI / NOTES_b.length)}px)`,
-                    right: `calc(45% - ${150 * Math.sin(2 * i * Math.PI / NOTES_b.length)}px)`,
+                    top: `calc(45% - ${75 * Math.cos(2 * i * Math.PI / NOTES_b.length)}px)`,
+                    right: `calc(45% - ${75 * Math.sin(2 * i * Math.PI / NOTES_b.length)}px)`,
                     width: 40,
                     height: 40,
                 }}>{NOTES_b[noteIndex]}</div>
