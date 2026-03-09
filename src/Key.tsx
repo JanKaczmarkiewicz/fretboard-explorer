@@ -32,9 +32,9 @@ const Key = ({ rootNote }: { rootNote: number }) => {
     const notes = getNotes(rootNote, scaleName);
 
     return <>
-        <audio autoPlay loop src={`/drone/${notes[0]}.mp3`}></audio>
+        <audio autoPlay loop src={`/drone/${notes[rootNote]}.mp3`}></audio>
         <div style={{ display: "flex", gap: "20px", alignItems: "center", height: 44 }}>
-            <h3>{notes[0]}</h3>
+            <h3>{notes[rootNote]}</h3>
 
             <select id="scale" onChange={e => { setScaleName(e.target.value as unknown as typeof scaleName) }}>
                 {Object.keys(SCALES).map(key => <option key={key} value={key}>{key}</option>)}
