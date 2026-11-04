@@ -16,3 +16,10 @@
   font-weight: bolder;
   padding-bottom: 5px;
 }
+
+
+@property --hue {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}

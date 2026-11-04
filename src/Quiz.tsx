@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NOTES_b, NOTES_h, STRINGS } from "./music";
 import { arr, random } from "./utils";
 
@@ -12,10 +12,54 @@ for (const notes of [NOTES_b, NOTES_h]) {
 }
 
 
+const Timer = ({ endTime, onTimeEnd }: { endTime: number, onTimeEnd: () => void }) => {
+    const ref = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const id = setTimeout(onTimeEnd, endTime)
+        if (ref.current) {
+            ref.current.style.setProperty("--hue", "0deg")
+            ref.current.style["width"] = "100%"
+        }
+        return () => clearInterval(id)
+    }, [])
+
+    return <div style={{
+        width: "600px",
+        borderRadius: "4px",
+        border: "0.1px solid black",
+        overflow: "hidden"
+    }}>
+        <div ref={ref} style={{
+            width: "0%",
+            transition: `linear width ${endTime}ms, linear --hue ${endTime}ms`,
+            height: "10px",
+            backgroundColor: `hsl(var(--hue), 100%, 70%)`,
+            "--hue": "120deg"
+        } as React.CSSProperties}></div>
+    </div >
+}
+
+const NR_OF_STAGES = 20;
+
+const computeScore = (summary: [number, number, boolean][]) =>
+    summary.filter(([_, _1, result]) => result).length / summary.length
+
+
+const formatPercents = (nr: number) => {
+    if (nr > 1 || nr < 0) {
+        throw new Error("nr must be in between 0 and 1 (" + nr + " given)")
+    }
+    const numRounded = nr.toFixed(2);
+    return numRounded[0] === "1" ? "100%" : Number(numRounded.split(".")[1]) + "%"
+}
+
 const Quiz = () => {
     const [note, setNote] = useState<string>();
     const [selectedNotes, setSelectedNotes] = useState<([number, number])[]>([])
     const [summary, setSummary] = useState<[number, number, boolean][]>();
+    const [stage, setStage] = useState(1);
+    const [score, setScore] = useState(0);
 
     const barsIndications = <div className='barNumContainer' style={{ display: "flex", gap: "16px" }}>
         {BARS.map((key) => <div key={key} style={{
@@ -41,12 +85,11 @@ const Quiz = () => {
     }, [summary])
 
     const onContinue = () => {
+        setStage((s) => s + 1)
         setSelectedNotes([])
         setSummary(undefined)
         setNote(random(Object.keys(allNotes)))
     }
-
-
 
     const onSubmit = () => {
         if (!note) {
@@ -66,15 +109,26 @@ const Quiz = () => {
         })
         newSummary.push(...valid)
         setSummary(newSummary)
+        setScore((s) => (s * (stage - 1) + computeScore(newSummary)) / stage)
     };
 
 
     const notes = note?.[1] === "b" ? NOTES_b : NOTES_h;
 
     return <>
-        <h3>
-            Find all {note}
-        </h3>
+        <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+            <h3>
+                Find all {note}
+            </h3>
+            <span>{stage} / {NR_OF_STAGES}</span>
+
+            <span>({formatPercents(score * stage / NR_OF_STAGES)})</span>
+        </div>
+
+
+        <div>
+            <Timer key={score} onTimeEnd={onSubmit} endTime={5000} />
+        </div>
 
         <div style={{ display: "flex", gap: "10px", flexDirection: "column" }}>
             {barsIndications}
