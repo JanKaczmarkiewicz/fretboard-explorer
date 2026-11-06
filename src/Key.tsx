@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { SCALES, getNotes, STRINGS, SOLMISATION, colors } from "./music";
-import { arr } from "./utils";
+import { arr, random } from "./utils";
 
+const CAGED = "CAGED".split("")
 const BARS = arr(16);
 
 enum NoteDisplay {
@@ -30,6 +31,7 @@ const Key = ({ rootNote }: { rootNote: number }) => {
     </div>
 
     const notes = getNotes(rootNote, scaleName);
+    const [caged, setCaged] = useState<undefined | string[]>()
 
     return <>
         <audio autoPlay loop src={`/drone/${notes[rootNote]}.mp3`}></audio>
@@ -48,22 +50,32 @@ const Key = ({ rootNote }: { rootNote: number }) => {
 
         </div>
         <div style={{ display: "flex", gap: "20px", alignItems: "center", height: 44 }}>
-            {SCALES[scaleName].map((m, index) => <div onClick={() => { setSelectedChordIndex(index) }} style={{
-                width: 40,
-                height: 40,
-                cursor: "pointer",
-                backgroundColor: colors[m],
-                border: selectedChordIndex === index ? "2px solid green" : "none",
-                borderRadius: "100%",
-                alignItems: "center",
-                justifyContent: "center",
-                display: "flex"
-            }}>
-                {notes[(rootNote + m) % notes.length]}
+            {SCALES[scaleName].map((m, index) => <div style={{ display: "flex", gap: "5px", alignItems: "center", flexDirection: "column" }}>
+                <div onClick={() =>
+                    setSelectedChordIndex(selectedChordIndex === index ? undefined : index)
+                } style={{
+                    width: 40,
+                    height: 40,
+                    cursor: "pointer",
+                    backgroundColor: colors[m],
+                    border: selectedChordIndex === index ? "2px solid green" : "none",
+                    borderRadius: "100%",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    display: "flex"
+                }}>
+                    {notes[(rootNote + m) % notes.length]}
+                </div>
+                {<span style={{ fontSize: "16px", lineHeight: "16px" }}>{caged ? caged[index] : `\b`}</span>}
             </div>
             )}
 
-            <button style={{ background: "none", color: "inherit", border: "none", cursor: "pointer" }} onClick={() => { setSelectedChordIndex(undefined) }}>Clear</button>
+            <button onClick={() =>
+                setCaged(SCALES[scaleName].map(() => random(CAGED)))
+            } style={{
+                background: "none", color: "inherit", border: "none", cursor: "pointer",
+            }}>caged 🔀
+            </button>
 
         </div >
         <div style={{ display: "flex", gap: "10px", flexDirection: "column" }}>
@@ -86,11 +98,12 @@ const Key = ({ rootNote }: { rootNote: number }) => {
                     return <div style={{
                         width: 40,
                         height: 24,
-                        opacity: chordIndexes?.includes(scale_index) || !chordIndexes ? "100%" : "40%",
+                        opacity: chordIndexes?.includes(scale_index) || !chordIndexes ? "100%" : "20%",
                         backgroundColor: colors[SCALES[scaleName][scale_index]],
                         alignItems: "center",
                         justifyContent: "center",
-                        display: "flex"
+                        display: "flex",
+                        borderRadius: 16
                     }}>
                         {scale_index !== -1 ? label : ""}
                     </div>
