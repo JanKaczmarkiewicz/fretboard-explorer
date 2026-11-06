@@ -16,35 +16,25 @@ const Timer = ({ endTime, onTimeEnd }: { endTime: number, onTimeEnd: () => void 
     const ref = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        const id = setTimeout(onTimeEnd, endTime)
-        if (ref.current) {
-            ref.current.style.setProperty("--hue", "0deg")
-            ref.current.style["width"] = "100%"
-        }
-        return () => clearInterval(id)
+        let el = ref.current as HTMLDivElement;
+        el.style.setProperty(`--hue`, "0deg")
+        el.style["width"] = "100%"
     }, [])
 
-    return <div style={{
-        width: "600px",
-        borderRadius: "4px",
-        border: "0.1px solid black",
-        overflow: "hidden"
-    }}>
-        <div ref={ref} style={{
-            width: "0%",
-            transition: `linear width ${endTime}ms, linear --hue ${endTime}ms`,
-            height: "10px",
-            backgroundColor: `hsl(var(--hue), 100%, 70%)`,
-            "--hue": "120deg"
-        } as React.CSSProperties}></div>
-    </div >
+    // TODO its likely something thats only fires at the start of page. True what can be done about it?
+    return <div ref={ref} onTransitionEnd={onTimeEnd} style={{
+        height: "10px",
+        width: "0%",
+        transition: `linear width ${endTime}ms, linear --hue ${endTime}ms`,
+        backgroundColor: `hsl(var(--hue), 100%, 70%)`,
+        [`--hue`]: "120deg"
+    } as React.CSSProperties}></div>
 }
 
 const NR_OF_STAGES = 20;
 
 const computeScore = (summary: [number, number, boolean][]) =>
     summary.filter(([_, _1, result]) => result).length / summary.length
-
 
 const formatPercents = (nr: number) => {
     if (nr > 1 || nr < 0) {
@@ -53,6 +43,7 @@ const formatPercents = (nr: number) => {
     const numRounded = nr.toFixed(2);
     return numRounded[0] === "1" ? "100%" : Number(numRounded.split(".")[1]) + "%"
 }
+
 
 const Quiz = () => {
     const [note, setNote] = useState<string>();
@@ -77,6 +68,7 @@ const Quiz = () => {
     useEffect(() => {
         const handler = (e: KeyboardEvent) => {
             if (e.key === "Enter") {
+                // TODO: stale closure
                 summary ? onContinue() : onSubmit()
             }
         };
@@ -125,9 +117,13 @@ const Quiz = () => {
             <span>({formatPercents(score * stage / NR_OF_STAGES)})</span>
         </div>
 
-
-        <div>
-            <Timer key={score} onTimeEnd={onSubmit} endTime={5000} />
+        <div style={{
+            width: "600px",
+            borderRadius: "4px",
+            border: "0.1px solid black",
+            overflow: "hidden"
+        }}>
+            <Timer key={stage} onTimeEnd={onSubmit} endTime={5000} />
         </div>
 
         <div style={{ display: "flex", gap: "10px", flexDirection: "column" }}>
