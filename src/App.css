@@ -23,3 +23,22 @@
   inherits: false;
   initial-value: 0deg;
 }
+
+.hack {
+  font-size: 50px;
+  padding-top: 30vh;
+  display: flex;
+  justify-content: center;
+  gap: 36px;
+  flex-direction: column;
+}
+
+.hack_cell:hover {
+  .hack_show {
+    display: block;
+  }
+}
+
+.hack_show {
+  display: none;
+}

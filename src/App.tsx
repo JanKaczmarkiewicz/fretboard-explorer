@@ -3,6 +3,7 @@ import './App.css';
 import { NOTES_b } from './music';
 import Key from './Key';
 import Quiz from './Quiz';
+import Quiz1 from './Quiz1';
 
 const indexC = NOTES_b.indexOf("C");
 
@@ -38,8 +39,10 @@ const NotesCircle = () => {
 function App() {
 
     return (
-        <div style={{ width: "100%", minHeight: "100vh", display: "flex", gap: "20px", color: "black", backgroundColor: "white", flexDirection: "column", alignItems: "center" }}>
-            {window.location.pathname === "/quiz" ? <Quiz /> : <NotesCircle />}
+        <div style={{ width: "100%", minHeight: "100vh", display: "flex", gap: "20px", flexDirection: "column", alignItems: "center" }}>
+            {window.location.pathname === "/quiz" && <Quiz />}
+            {window.location.pathname.includes("/quiz1") && <Quiz1 />}
+            {window.location.pathname === "/" && <NotesCircle />}
         </div>
     );
 }

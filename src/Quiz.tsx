@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from "react";
-import { NOTES_b, NOTES_h, STRINGS } from "./music";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { NOTES_b, NOTES_h, TUNING } from "./music";
 import { arr, random } from "./utils";
 
 const BARS = arr(16);
+
+const tuning = TUNING["standard E"]
 
 const allNotes: Record<string, number> = {};
 for (const notes of [NOTES_b, NOTES_h]) {
@@ -21,7 +23,7 @@ const Timer = ({ endTime, onTimeEnd }: { endTime: number, onTimeEnd: () => void 
         el.style["width"] = "100%"
     }, [])
 
-    // TODO its likely something thats only fires at the start of page. True what can be done about it?
+    // TODO its likely something thats only fires at the start of page. True, what can be done about it?
     return <div ref={ref} onTransitionEnd={onTimeEnd} style={{
         height: "10px",
         width: "0%",
@@ -33,7 +35,9 @@ const Timer = ({ endTime, onTimeEnd }: { endTime: number, onTimeEnd: () => void 
 
 const NR_OF_STAGES = 20;
 
-const computeScore = (summary: [number, number, boolean][]) =>
+type Summary = (readonly [number, number, boolean])[];
+
+const computeScore = (summary: Summary) =>
     summary.filter(([_, _1, result]) => result).length / summary.length
 
 const formatPercents = (nr: number) => {
@@ -48,18 +52,37 @@ const formatPercents = (nr: number) => {
 const Quiz = () => {
     const [note, setNote] = useState<string>();
     const [selectedNotes, setSelectedNotes] = useState<([number, number])[]>([])
-    const [summary, setSummary] = useState<[number, number, boolean][]>();
+    const [summary, setSummary] = useState<Summary>();
     const [stage, setStage] = useState(1);
     const [score, setScore] = useState(0);
 
-    const barsIndications = <div className='barNumContainer' style={{ display: "flex", gap: "16px" }}>
-        {BARS.map((key) => <div key={key} style={{
-            width: 40,
-            height: 40,
-            alignItems: "center", justifyContent: "center", display: "flex"
-        }}>
-        </div>)}
-    </div>
+    const onContinue = useCallback(() => {
+        setStage((s) => s + 1)
+        setSelectedNotes([])
+        setSummary(undefined)
+        setNote(random(Object.keys(allNotes)))
+    }, [])
+
+    const onSubmit = useCallback(() => {
+        if (!note) {
+            return
+        }
+
+        const valid = tuning
+            .flatMap((s, stringIndex) => BARS
+                .filter((b) => ((s + b) % NOTES_b.length) === allNotes[note])
+                .map(b => [stringIndex, b, false] as const)
+            )
+
+        const newSummary = selectedNotes.map(([stringIndex, index]) => {
+            const validIndex = valid.findIndex(([nStringIndex, nIndex]) => nStringIndex === stringIndex && nIndex === index)
+            if (validIndex >= 0) { valid.splice(validIndex, 1) }
+            return [stringIndex, index, validIndex !== -1] as const
+        })
+        newSummary.push(...valid)
+        setSummary(newSummary)
+        setScore((s) => (s * (stage - 1) + computeScore(newSummary)) / stage)
+    }, [note, selectedNotes, stage]);
 
     useEffect(() => {
         setNote(random(Object.keys(allNotes)))
@@ -74,38 +97,22 @@ const Quiz = () => {
         };
         document.addEventListener("keypress", handler);
         return () => document.removeEventListener("keypress", handler)
-    }, [summary])
+    }, [summary, onContinue, onSubmit])
 
-    const onContinue = () => {
-        setStage((s) => s + 1)
-        setSelectedNotes([])
-        setSummary(undefined)
-        setNote(random(Object.keys(allNotes)))
-    }
 
-    const onSubmit = () => {
-        if (!note) {
-            return
-        }
-
-        const valid = STRINGS
-            .flatMap((s, stringIndex) => BARS
-                .filter((b) => ((s + b) % NOTES_b.length) === allNotes[note])
-                .map(b => [stringIndex, b, false] as [number, number, boolean])
-            )
-
-        const newSummary = selectedNotes.map(([stringIndex, index]) => {
-            const validIndex = valid.findIndex(([nStringIndex, nIndex]) => nStringIndex === stringIndex && nIndex === index)
-            if (validIndex >= 0) { valid.splice(validIndex, 1) }
-            return [stringIndex, index, validIndex !== -1] as [number, number, boolean]
-        })
-        newSummary.push(...valid)
-        setSummary(newSummary)
-        setScore((s) => (s * (stage - 1) + computeScore(newSummary)) / stage)
-    };
+    const barsIndications = <div className='barNumContainer' style={{ display: "flex", gap: "16px" }}>
+        {BARS.map((key) => <div key={key} style={{
+            width: 40,
+            height: 40,
+            alignItems: "center", justifyContent: "center", display: "flex"
+        }}>
+        </div>)}
+    </div>
 
 
     const notes = note?.[1] === "b" ? NOTES_b : NOTES_h;
+
+
 
     return <>
         <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
@@ -129,7 +136,7 @@ const Quiz = () => {
         <div style={{ display: "flex", gap: "10px", flexDirection: "column" }}>
             {barsIndications}
 
-            {STRINGS.map((s, stringIndex) => <div key={stringIndex} style={{
+            {tuning.map((s, stringIndex) => <div key={stringIndex} style={{
                 display: "flex", gap: "16px", alignItems: "center", justifyContent: "center",
             }}>
                 {BARS.map((index) => {
