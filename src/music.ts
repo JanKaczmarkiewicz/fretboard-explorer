@@ -7,7 +7,7 @@ export const SOLMISATION = ["do", "di", "re", "mu", "mi", "fa", "fi", "sol", "lu
 export const SCALES = {
     major: [0, 2, 4, 5, 7, 9, 11], //2 2 1 2 2 2 1
     minor: [0, 2, 3, 5, 7, 8, 10], //2 1 2 2 1 2 2
-    pentatonic: [0, 2, 4, 7, 9],
+    "major pentatonic": [0, 2, 4, 7, 9],
     "minor pentatonic": [0, 3, 5, 7, 10],
     chromatic: arr(NOTES_b.length),
 };
@@ -17,12 +17,18 @@ export const getNotes = (note: number, scale: keyof typeof SCALES) => {
         return NOTES_b;
     }
 
-    if (scale === "major") {
+    if (NOTES_b[note][1] === "#") {
+        return NOTES_h;
+    }
+
+    if (scale === "major" || scale === "major pentatonic") {
         return NOTES_b.indexOf("F") === note ? NOTES_b : NOTES_h
     }
 
-    if (scale === "minor") {
-        return [NOTES_b.indexOf("A"), NOTES_b.indexOf("B"), NOTES_b.indexOf("E")].includes(note) ? NOTES_h : NOTES_b
+    if (scale === "minor" || scale === "minor pentatonic") {
+        return ["A", "B", "E"]
+            .map((note) => NOTES_h.indexOf(note))
+            .includes(note) ? NOTES_h : NOTES_b
     }
 
     return NOTES_h
@@ -30,5 +36,11 @@ export const getNotes = (note: number, scale: keyof typeof SCALES) => {
 
 
 
-export const colors = arr(NOTES_b.length).map((i) => `hsl(${(i / NOTES_b.length * 360)}, 70%, 65%)`)
-export const STRINGS = [7, 2, 10, 5, 0, 7]
+export const colors = arr(NOTES_b.length).map((i) => `hsl(${(i / NOTES_b.length * (360))}, 55%, 40%)`)
+
+export const TUNING = {
+    "standard E": [7, 2, 10, 5, 0, 7],
+    "standard D#": [6, 1, 9, 4, 11, 6],
+    "drop D": [5, 2, 10, 5, 0, 7],
+    "drop C#": [5, 1, 9, 4, 11, 6],
+}
