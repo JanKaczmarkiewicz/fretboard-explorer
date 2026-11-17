@@ -41,6 +41,6 @@ export const colors = arr(NOTES_b.length).map((i) => `hsl(${(i / NOTES_b.length 
 export const TUNING = {
     "standard E": [7, 2, 10, 5, 0, 7],
     "standard D#": [6, 1, 9, 4, 11, 6],
-    "drop D": [5, 2, 10, 5, 0, 7],
-    "drop C#": [5, 1, 9, 4, 11, 6],
+    "drop D": [7, 2, 10, 5, 0, 5],
+    "drop C#": [6, 1, 9, 4, 11, 4],
 }
