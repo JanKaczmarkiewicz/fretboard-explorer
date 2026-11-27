@@ -4,6 +4,7 @@ export const NOTES_h = ["A", "A#", "B", "C", "C#", "D", "D#", "E", "F", "F#", "G
 export const NOTES_b = ["A", "Bb", "B", "C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab"]
 
 export const SOLMISATION = ["do", "di", "re", "mu", "mi", "fa", "fi", "sol", "lu", "la", "tu", "ti"]
+export const RELATION = ["1", "b2", "2", "b3", "3", "4", "b5", "5", "b6", "6", "b7", "7"]
 export const SCALES = {
     major: [0, 2, 4, 5, 7, 9, 11], //2 2 1 2 2 2 1
     minor: [0, 2, 3, 5, 7, 8, 10], //2 1 2 2 1 2 2

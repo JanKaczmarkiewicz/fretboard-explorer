@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SCALES, getNotes, SOLMISATION, colors, TUNING } from "./music";
+import { SCALES, getNotes, SOLMISATION, colors, TUNING, RELATION } from "./music";
 import { arr, random } from "./utils";
 
 const CAGED = "CAGED".split("")
@@ -8,7 +8,7 @@ const BARS = arr(16);
 enum NoteDisplay {
     Solmisation,
     Number,
-    Note
+    Note,
 }
 
 const Key = ({ rootNote }: { rootNote: number }) => {
@@ -97,7 +97,7 @@ const Key = ({ rootNote }: { rootNote: number }) => {
 
                     const label = {
                         [NoteDisplay.Solmisation]: SOLMISATION[i],
-                        [NoteDisplay.Number]: scale_index + 1,
+                        [NoteDisplay.Number]: RELATION[i],
                         [NoteDisplay.Note]: notes[noteIndex]
                     }[noteDisplay]
 
