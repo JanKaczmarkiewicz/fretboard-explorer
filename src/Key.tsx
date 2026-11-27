@@ -11,6 +11,137 @@ enum NoteDisplay {
     Note,
 }
 
+const NOTE_WIDTH = 40;
+const NOTE_HEIGHT = 24;
+const NOTE_GAP_HORIZONTAL = 16;
+const NOTE_GAP_VERTICAL = 10;
+
+const PentatonicBox = ({ kind, x: xIndex, y: yIndex, tilted = false
+}: { kind: 1 | 2 | 3 | 4 | 5, x: number, y: number, tilted?: boolean }) => {
+    const { x, y } = {
+        x: xIndex * (NOTE_WIDTH + NOTE_GAP_HORIZONTAL),
+        y: yIndex * (NOTE_HEIGHT + NOTE_GAP_VERTICAL)
+    }
+
+    const style = {
+        stroke: "#deb887", fill: "none", strokeWidth: "1", strokeDasharray: "5,5"
+    }
+
+    const height2 = NOTE_HEIGHT * 2 + NOTE_GAP_VERTICAL - NOTE_HEIGHT;
+    const width2 = NOTE_WIDTH * 2 + NOTE_GAP_HORIZONTAL * 1 - NOTE_WIDTH;
+    const width3 = NOTE_WIDTH * 3 + NOTE_GAP_HORIZONTAL * 2 - NOTE_WIDTH;
+    const width4 = NOTE_WIDTH * 4 + NOTE_GAP_HORIZONTAL * 3 - NOTE_WIDTH;
+
+    if (tilted) {
+        if (kind === 1) {
+            let up = { x1: x + NOTE_WIDTH / 2, y1: y + NOTE_HEIGHT / 2, x2: x + NOTE_WIDTH / 2 + width3, y2: y + NOTE_HEIGHT / 2 }
+            let down = { x1: x + NOTE_WIDTH / 2 - (NOTE_WIDTH + NOTE_GAP_HORIZONTAL), y1: y + NOTE_HEIGHT / 2 + height2, x2: x + NOTE_WIDTH / 2 + width3, y2: y + NOTE_HEIGHT / 2 + height2 }
+
+            return <>
+                <text x={Math.min(up.x1, down.x1) + (Math.max(up.x2, down.x2) - Math.min(up.x1, down.x1)) / 2 + 15} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}</text>
+
+                <line {...up} {...style} />
+                <line {...down} {...style} />
+                <line x1={up.x1} y1={up.y1} x2={down.x1} y2={down.y1} {...style} />
+                <line x1={up.x2} y1={up.y2} x2={down.x2} y2={down.y2} {...style} />
+            </>
+        } else if (kind === 2) {
+            let up = { x1: x + NOTE_WIDTH / 2, y1: y + NOTE_HEIGHT / 2, x2: x + NOTE_WIDTH / 2 + width4, y2: y + NOTE_HEIGHT / 2 }
+            let down = { x1: x + NOTE_WIDTH / 2, y1: y + NOTE_HEIGHT / 2 + height2, x2: x + NOTE_WIDTH / 2 + width3, y2: y + NOTE_HEIGHT / 2 + height2 }
+
+            return <>
+                <text x={Math.min(up.x1, down.x1) + (Math.max(up.x2, down.x2) - Math.min(up.x1, down.x1)) / 2 - 15} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}</text>
+
+                <line {...up} {...style} />
+                <line {...down} {...style} />
+                <line x1={up.x1} y1={up.y1} x2={down.x1} y2={down.y1} {...style} />
+                <line x1={up.x2} y1={up.y2} x2={down.x2} y2={down.y2} {...style} />
+            </>
+        }
+        else if (kind === 3 || kind === 5) {
+            let up = { x1: x + NOTE_WIDTH / 2, y1: y + NOTE_HEIGHT / 2, x2: x + NOTE_WIDTH / 2 + width3, y2: y + NOTE_HEIGHT / 2 }
+            let down = { x1: x + NOTE_WIDTH / 2 - (NOTE_WIDTH + NOTE_GAP_HORIZONTAL), y1: y + NOTE_HEIGHT / 2 + height2, x2: x + NOTE_WIDTH / 2 + width2, y2: y + NOTE_HEIGHT / 2 + height2 }
+
+            return <>
+                <text x={Math.min(up.x1, down.x1) + (Math.max(up.x2, down.x2) - Math.min(up.x1, down.x1)) / 2} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}</text>
+
+                <line {...up} {...style} />
+                <line {...down} {...style} />
+                <line x1={up.x1} y1={up.y1} x2={down.x1} y2={down.y1} {...style} />
+                <line x1={up.x2} y1={up.y2} x2={down.x2} y2={down.y2} {...style} />
+            </>
+        }
+        else if (kind === 4) {
+            let up = { x1: x + NOTE_WIDTH / 2, y1: y + NOTE_HEIGHT / 2, x2: x + NOTE_WIDTH / 2 + width4, y2: y + NOTE_HEIGHT / 2 }
+            let down = { x1: x + NOTE_WIDTH / 2 - (NOTE_WIDTH + NOTE_GAP_HORIZONTAL), y1: y + NOTE_HEIGHT / 2 + height2, x2: x + NOTE_WIDTH / 2 + width3, y2: y + NOTE_HEIGHT / 2 + height2 }
+
+            return <>
+
+                <text x={Math.min(up.x1, down.x1) + (Math.max(up.x2, down.x2) - Math.min(up.x1, down.x1)) / 2} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}</text>
+
+                <line {...up} {...style} />
+                <line {...down} {...style} />
+                <line x1={up.x1} y1={up.y1} x2={down.x1} y2={down.y1} {...style} />
+                <line x1={up.x2} y1={up.y2} x2={down.x2} y2={down.y2} {...style} />
+            </>
+        }
+
+
+    } else {
+        if (kind === 1) {
+            let up = { x1: x + NOTE_WIDTH / 2, y1: y + NOTE_HEIGHT / 2, x2: x + NOTE_WIDTH / 2 + width3, y2: y + NOTE_HEIGHT / 2 }
+            let down = { x1: x + NOTE_WIDTH / 2, y1: y + NOTE_HEIGHT / 2 + height2, x2: x + NOTE_WIDTH / 2 + width4, y2: y + NOTE_HEIGHT / 2 + height2 }
+
+            return <>
+                <text x={Math.min(up.x1, down.x1) + (Math.max(up.x2, down.x2) - Math.min(up.x1, down.x1)) / 2 - 15} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}</text>
+
+                <line {...up} {...style} />
+                <line {...down} {...style} />
+                <line x1={up.x1} y1={up.y1} x2={down.x1} y2={down.y1} {...style} />
+                <line x1={up.x2} y1={up.y2} x2={down.x2} y2={down.y2} {...style} />
+            </>
+        } else if (kind === 2) {
+            let up = { x1: x + NOTE_WIDTH / 2, y1: y + NOTE_HEIGHT / 2, x2: x + NOTE_WIDTH / 2 + width4, y2: y + NOTE_HEIGHT / 2 }
+            let down = { x1: x + NOTE_WIDTH / 2 + (NOTE_WIDTH + NOTE_GAP_HORIZONTAL), y1: y + NOTE_HEIGHT / 2 + height2, x2: x + NOTE_WIDTH / 2 + width4, y2: y + NOTE_HEIGHT / 2 + height2 }
+
+            return <>
+                <text x={Math.min(up.x1, down.x1) + (Math.max(up.x2, down.x2) - Math.min(up.x1, down.x1)) / 2 + 15} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}</text>
+
+                <line {...up} {...style} />
+                <line {...down} {...style} />
+                <line x1={up.x1} y1={up.y1} x2={down.x1} y2={down.y1} {...style} />
+                <line x1={up.x2} y1={up.y2} x2={down.x2} y2={down.y2} {...style} />
+            </>
+        }
+        else if (kind === 3 || kind === 5) {
+            return <>
+                <text x={x + NOTE_WIDTH / 2 + width3 / 2} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}</text>
+                <rect x={x + NOTE_WIDTH / 2} y={y + NOTE_HEIGHT / 2} width={width3} height={height2} {...style} />
+            </>
+        }
+        else if (kind === 4) {
+            return <>
+                <text x={x + NOTE_WIDTH / 2 + width4 / 2} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}</text>
+                <rect x={x + NOTE_WIDTH / 2} y={y + NOTE_HEIGHT / 2} width={width4} height={height2} {...style} />
+            </>
+        }
+
+    }
+
+    return <></>
+}
+
+const minorPentatonicBoxes = [4, 5, 1, 2, 3] as const;
+const majorPentatonicBoxes = [5, 1, 2, 3, 4] as const;
+
+const getBoxesKind = (scale: keyof typeof SCALES) => ({
+    "major pentatonic": [SCALES["major pentatonic"], majorPentatonicBoxes] as const,
+    "minor pentatonic": [SCALES["minor pentatonic"], minorPentatonicBoxes] as const,
+    minor: [SCALES["minor pentatonic"], minorPentatonicBoxes] as const,
+    major: [SCALES["major pentatonic"], majorPentatonicBoxes] as const,
+})[scale]
+
+
 const Key = ({ rootNote }: { rootNote: number }) => {
     const [selectedChordIndex, setSelectedChordIndex] = useState<number | undefined>();
     const [noteDisplay, setNoteDisplay] = useState(NoteDisplay.Note)
@@ -33,6 +164,15 @@ const Key = ({ rootNote }: { rootNote: number }) => {
 
     const notes = getNotes(rootNote, scaleName);
     const [caged, setCaged] = useState<undefined | string[]>()
+
+    const [pentatonicScale, boxesKind] = getBoxesKind(scaleName);
+
+    const boxes = boxesKind && TUNING[tuning].slice(0, -1).flatMap((s, y) => BARS.map((index, x) => {
+        const noteIndex = (s + index) % notes.length;
+        const i = (notes.length + noteIndex - rootNote) % notes.length;
+        const scale_index = pentatonicScale.indexOf(i);
+        return { x, y, kind: boxesKind[scale_index], tilted: y === 1 }
+    }))
 
     return <>
         <audio autoPlay loop src={`/drone/${notes[rootNote]}.mp3`}></audio>
@@ -84,37 +224,46 @@ const Key = ({ rootNote }: { rootNote: number }) => {
             </button>
 
         </div >
-        <div style={{ display: "flex", gap: "10px", flexDirection: "column" }}>
+
+        <div style={{ display: "flex", gap: "10px", flexDirection: "column", }}>
             {barsIndications}
 
-            {TUNING[tuning].map((s, i) => <div key={i} style={{
-                display: "flex", gap: "16px", alignItems: "center", justifyContent: "center",
-            }}>
-                {BARS.map((index) => {
-                    const noteIndex = (s + index) % notes.length;
-                    const i = (notes.length + noteIndex - rootNote) % notes.length;
-                    const scale_index = SCALES[scaleName].indexOf(i);
+            <div style={{ position: "relative", display: "flex", gap: `${NOTE_GAP_VERTICAL}px`, flexDirection: "column", }}>
+                <svg style={{ width: "100%", height: "100%", position: "absolute", top: 0, left: 0 }} role="img" >
 
-                    const label = {
-                        [NoteDisplay.Solmisation]: SOLMISATION[i],
-                        [NoteDisplay.Number]: RELATION[i],
-                        [NoteDisplay.Note]: notes[noteIndex]
-                    }[noteDisplay]
+                    {boxes?.map((props, i) => <PentatonicBox key={i} {...props} />)}
+                </svg>
 
-                    return <div key={index} style={{
-                        width: 40,
-                        height: 24,
-                        opacity: chordIndexes?.includes(scale_index) || !chordIndexes ? "100%" : "20%",
-                        backgroundColor: colors[SCALES[scaleName][scale_index]],
-                        alignItems: "center",
-                        justifyContent: "center",
-                        display: "flex",
-                        borderRadius: 16
-                    }}>
-                        {scale_index !== -1 ? label : ""}
-                    </div>
-                })}
-            </div>)}
+                {TUNING[tuning].map((s, i) => <div key={i} style={{
+                    display: "flex", gap: `${NOTE_GAP_HORIZONTAL}px`, alignItems: "center", justifyContent: "center",
+                }}>
+                    {BARS.map((index) => {
+                        const noteIndex = (s + index) % notes.length;
+                        const i = (notes.length + noteIndex - rootNote) % notes.length;
+                        const scale_index = SCALES[scaleName].indexOf(i);
+
+                        const label = {
+                            [NoteDisplay.Solmisation]: SOLMISATION[i],
+                            [NoteDisplay.Number]: RELATION[i],
+                            [NoteDisplay.Note]: notes[noteIndex]
+                        }[noteDisplay]
+
+                        return <div key={index} style={{
+                            width: `${NOTE_WIDTH}px`,
+                            height: `${NOTE_HEIGHT}px`,
+                            opacity: chordIndexes?.includes(scale_index) || !chordIndexes ? "100%" : "20%",
+                            backgroundColor: colors[SCALES[scaleName][scale_index]],
+                            alignItems: "center",
+                            justifyContent: "center",
+                            display: "flex",
+                            borderRadius: 16
+                        }}>
+                            {scale_index !== -1 ? label : ""}
+                        </div>
+                    })}
+                </div>)}
+            </div>
+
 
             {barsIndications}
         </div>

@@ -10,7 +10,6 @@ export const SCALES = {
     minor: [0, 2, 3, 5, 7, 8, 10], //2 1 2 2 1 2 2
     "major pentatonic": [0, 2, 4, 7, 9],
     "minor pentatonic": [0, 3, 5, 7, 10],
-    chromatic: arr(NOTES_b.length),
 };
 
 export const getNotes = (note: number, scale: keyof typeof SCALES) => {
