@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SCALES, getNotes, SOLMISATION, colors, TUNING, RELATION } from "./music";
+import { SCALES, getNotes, SOLMISATION, colors, TUNING, RELATION, NOTES_h } from "./music";
 import { arr, random } from "./utils";
 
 const CAGED = "CAGED".split("")
@@ -9,6 +9,12 @@ enum NoteDisplay {
     Solmisation,
     Number,
     Note,
+}
+
+enum MeshDisplay {
+    None,
+    MeshHalf,
+    MeshFull,
 }
 
 const NOTE_WIDTH = 40;
@@ -24,7 +30,7 @@ const PentatonicBox = ({ kind, x: xIndex, y: yIndex, tilted = false
     }
 
     const style = {
-        stroke: "#deb887", fill: "none", strokeWidth: "1", strokeDasharray: "5,5"
+        stroke: "#deb887", fill: "none", strokeWidth: "0.5"
     }
 
     const height2 = NOTE_HEIGHT * 2 + NOTE_GAP_VERTICAL - NOTE_HEIGHT;
@@ -86,7 +92,6 @@ const PentatonicBox = ({ kind, x: xIndex, y: yIndex, tilted = false
             </>
         }
 
-
     } else {
         if (kind === 1) {
             let up = { x1: x + NOTE_WIDTH / 2, y1: y + NOTE_HEIGHT / 2, x2: x + NOTE_WIDTH / 2 + width3, y2: y + NOTE_HEIGHT / 2 }
@@ -125,26 +130,37 @@ const PentatonicBox = ({ kind, x: xIndex, y: yIndex, tilted = false
                 <rect x={x + NOTE_WIDTH / 2} y={y + NOTE_HEIGHT / 2} width={width4} height={height2} {...style} />
             </>
         }
-
     }
 
     return <></>
 }
 
-const minorPentatonicBoxes = [4, 5, 1, 2, 3] as const;
-const majorPentatonicBoxes = [5, 1, 2, 3, 4] as const;
 
-const getBoxesKind = (scale: keyof typeof SCALES) => ({
-    "major pentatonic": [SCALES["major pentatonic"], majorPentatonicBoxes] as const,
-    "minor pentatonic": [SCALES["minor pentatonic"], minorPentatonicBoxes] as const,
-    minor: [SCALES["minor pentatonic"], minorPentatonicBoxes] as const,
-    major: [SCALES["major pentatonic"], majorPentatonicBoxes] as const,
-})[scale]
+const getMeshBoxes = (rootNote: number, tuning: keyof typeof TUNING, scale: keyof typeof SCALES) => {
+    const minorPentatonicBoxes = [4, 5, 1, 2, 3] as const;
+    const majorPentatonicBoxes = [5, 1, 2, 3, 4] as const;
+
+    const [pentatonicScale, boxesKind] = ({
+        "major pentatonic": [SCALES["major pentatonic"], majorPentatonicBoxes] as const,
+        "minor pentatonic": [SCALES["minor pentatonic"], minorPentatonicBoxes] as const,
+        minor: [SCALES["minor pentatonic"], minorPentatonicBoxes] as const,
+        major: [SCALES["major pentatonic"], majorPentatonicBoxes] as const,
+    })[scale];
+
+    const SHIFT_BEFORE_START = 2;
+    return TUNING[tuning].slice(0, -1).flatMap((s, y) => BARS.concat(arr(SHIFT_BEFORE_START)).map((_, index) => {
+        const noteIndex = (s - SHIFT_BEFORE_START + index) % NOTES_h.length;
+        const i = (NOTES_h.length + noteIndex - rootNote) % NOTES_h.length;
+        const scale_index = pentatonicScale.indexOf(i);
+        return { x: index - SHIFT_BEFORE_START, y, kind: boxesKind[scale_index], tilted: y === 1 }
+    })).filter(({ kind }) => typeof kind === "number")
+}
 
 
 const Key = ({ rootNote }: { rootNote: number }) => {
     const [selectedChordIndex, setSelectedChordIndex] = useState<number | undefined>();
     const [noteDisplay, setNoteDisplay] = useState(NoteDisplay.Note)
+    const [meshDisplay, setMeshDisplay] = useState(MeshDisplay.MeshHalf)
     const [scaleName, setScaleName] = useState<keyof typeof SCALES>("major")
     const [tuning, setTuning] = useState<keyof typeof TUNING>("standard E")
 
@@ -165,14 +181,10 @@ const Key = ({ rootNote }: { rootNote: number }) => {
     const notes = getNotes(rootNote, scaleName);
     const [caged, setCaged] = useState<undefined | string[]>()
 
-    const [pentatonicScale, boxesKind] = getBoxesKind(scaleName);
-
-    const boxes = boxesKind && TUNING[tuning].slice(0, -1).flatMap((s, y) => BARS.map((index, x) => {
-        const noteIndex = (s + index) % notes.length;
-        const i = (notes.length + noteIndex - rootNote) % notes.length;
-        const scale_index = pentatonicScale.indexOf(i);
-        return { x, y, kind: boxesKind[scale_index], tilted: y === 1 }
-    }))
+    const boxes =
+        MeshDisplay.MeshFull === meshDisplay ? getMeshBoxes(rootNote, tuning, scaleName) :
+            MeshDisplay.MeshHalf === meshDisplay ? getMeshBoxes(rootNote, tuning, scaleName).filter(({ y }) => [0, 2, 4].includes(y))
+                : [];
 
     return <>
         <audio autoPlay loop src={`/drone/${notes[rootNote]}.mp3`}></audio>
@@ -180,18 +192,24 @@ const Key = ({ rootNote }: { rootNote: number }) => {
         <div style={{ display: "flex", gap: "20px", alignItems: "center", height: 44 }}>
             <h3>{notes[rootNote]}</h3>
 
-            <select id="scale" onChange={e => { setScaleName(e.target.value as unknown as typeof scaleName) }}>
+            <select id="scale" value={scaleName} onChange={e => { setScaleName(e.target.value as typeof scaleName) }}>
                 {Object.keys(SCALES).map(key => <option key={key} value={key}>{key}</option>)}
             </select>
 
-            <select id="tuning" onChange={e => { setTuning(e.target.value as unknown as typeof tuning) }}>
+            <select id="tuning" value={tuning} onChange={e => { setTuning(e.target.value as typeof tuning) }}>
                 {Object.keys(TUNING).map(key => <option key={key} value={key}>{key}</option>)}
             </select>
 
-            <select id="note-display" onChange={e => { setNoteDisplay(e.target.value as unknown as NoteDisplay) }}>
+            <select id="note-display" value={noteDisplay} onChange={e => { setNoteDisplay(Number.parseInt(e.target.value) as NoteDisplay) }}>
                 <option value={NoteDisplay.Note}>A</option>
                 <option value={NoteDisplay.Number}>1</option>
                 <option value={NoteDisplay.Solmisation}>do</option>
+            </select>
+
+            <select id="mesh-display" value={meshDisplay} onChange={e => { setMeshDisplay(Number.parseInt(e.target.value) as MeshDisplay) }}>
+                <option value={MeshDisplay.None}>No mesh</option>
+                <option value={MeshDisplay.MeshHalf}>Half mesh</option>
+                <option value={MeshDisplay.MeshFull}>Full mesh</option>
             </select>
         </div>
 
@@ -228,12 +246,7 @@ const Key = ({ rootNote }: { rootNote: number }) => {
         <div style={{ display: "flex", gap: "10px", flexDirection: "column", }}>
             {barsIndications}
 
-            <div style={{ position: "relative", display: "flex", gap: `${NOTE_GAP_VERTICAL}px`, flexDirection: "column", }}>
-                <svg style={{ width: "100%", height: "100%", position: "absolute", top: 0, left: 0 }} role="img" >
-
-                    {boxes?.map((props, i) => <PentatonicBox key={i} {...props} />)}
-                </svg>
-
+            <div style={{ position: "relative", display: "flex", overflow: "hidden", gap: `${NOTE_GAP_VERTICAL}px`, flexDirection: "column", }}>
                 {TUNING[tuning].map((s, i) => <div key={i} style={{
                     display: "flex", gap: `${NOTE_GAP_HORIZONTAL}px`, alignItems: "center", justifyContent: "center",
                 }}>
@@ -262,11 +275,24 @@ const Key = ({ rootNote }: { rootNote: number }) => {
                         </div>
                     })}
                 </div>)}
+
+                <svg style={{ width: "100%", zIndex: -1, height: "100%", position: "absolute", top: 0, left: 0 }} role="img" >
+                    <line
+                        x1={NOTE_WIDTH + NOTE_GAP_HORIZONTAL / 2}
+                        y1={0}
+                        x2={NOTE_WIDTH + NOTE_GAP_HORIZONTAL / 2}
+                        y2={"100%"}
+                        stroke="#deb887"
+                        fill="none"
+                        strokeWidth="2"
+                    />
+
+                    {boxes.map((props, i) => <PentatonicBox key={i} {...props} />)}
+                </svg>
             </div>
 
-
             {barsIndications}
-        </div>
+        </div >
     </>
 }
 export default Key;
