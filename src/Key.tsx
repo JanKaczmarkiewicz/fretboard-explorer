@@ -22,6 +22,23 @@ const NOTE_HEIGHT = 24;
 const NOTE_GAP_HORIZONTAL = 16;
 const NOTE_GAP_VERTICAL = 10;
 
+const formatChord = (i: number, scale: number[], note: string) => {
+    const getScale = (n: number) => scale[n] ?? scale[n % scale.length] + NOTES_h.length
+
+    let d1 = getScale(i + 2) - getScale(i);
+    let d2 = getScale(i + 4) - getScale(i + 2);
+    if (d1 === 4 && d2 === 3) {
+        return note + " maj"
+    } else if (d1 === 3 && d2 === 4) {
+        return note + " min"
+    } else if (d1 === 3 && d2 === 3) {
+        return note + " dim"
+    } else {
+        console.error("Unexpected chord", { d1, d2 }, scale, i)
+        return note
+    }
+}
+
 const PentatonicBox = ({ kind, x: xIndex, y: yIndex, tilted = false
 }: { kind: 1 | 2 | 3 | 4 | 5, x: number, y: number, tilted?: boolean }) => {
     const { x, y } = {
@@ -44,7 +61,7 @@ const PentatonicBox = ({ kind, x: xIndex, y: yIndex, tilted = false
             let down = { x1: x + NOTE_WIDTH / 2 - (NOTE_WIDTH + NOTE_GAP_HORIZONTAL), y1: y + NOTE_HEIGHT / 2 + height2, x2: x + NOTE_WIDTH / 2 + width3, y2: y + NOTE_HEIGHT / 2 + height2 }
 
             return <>
-                <text x={Math.min(up.x1, down.x1) + (Math.max(up.x2, down.x2) - Math.min(up.x1, down.x1)) / 2 + 15} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}</text>
+                <text x={Math.min(up.x1, down.x1) + (Math.max(up.x2, down.x2) - Math.min(up.x1, down.x1)) / 2 + 15} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}'</text>
 
                 <line {...up} {...style} />
                 <line {...down} {...style} />
@@ -56,7 +73,7 @@ const PentatonicBox = ({ kind, x: xIndex, y: yIndex, tilted = false
             let down = { x1: x + NOTE_WIDTH / 2, y1: y + NOTE_HEIGHT / 2 + height2, x2: x + NOTE_WIDTH / 2 + width3, y2: y + NOTE_HEIGHT / 2 + height2 }
 
             return <>
-                <text x={Math.min(up.x1, down.x1) + (Math.max(up.x2, down.x2) - Math.min(up.x1, down.x1)) / 2 - 15} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}</text>
+                <text x={Math.min(up.x1, down.x1) + (Math.max(up.x2, down.x2) - Math.min(up.x1, down.x1)) / 2 - 15} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}'</text>
 
                 <line {...up} {...style} />
                 <line {...down} {...style} />
@@ -69,7 +86,7 @@ const PentatonicBox = ({ kind, x: xIndex, y: yIndex, tilted = false
             let down = { x1: x + NOTE_WIDTH / 2 - (NOTE_WIDTH + NOTE_GAP_HORIZONTAL), y1: y + NOTE_HEIGHT / 2 + height2, x2: x + NOTE_WIDTH / 2 + width2, y2: y + NOTE_HEIGHT / 2 + height2 }
 
             return <>
-                <text x={Math.min(up.x1, down.x1) + (Math.max(up.x2, down.x2) - Math.min(up.x1, down.x1)) / 2} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}</text>
+                <text x={Math.min(up.x1, down.x1) + (Math.max(up.x2, down.x2) - Math.min(up.x1, down.x1)) / 2} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}'</text>
 
                 <line {...up} {...style} />
                 <line {...down} {...style} />
@@ -82,8 +99,7 @@ const PentatonicBox = ({ kind, x: xIndex, y: yIndex, tilted = false
             let down = { x1: x + NOTE_WIDTH / 2 - (NOTE_WIDTH + NOTE_GAP_HORIZONTAL), y1: y + NOTE_HEIGHT / 2 + height2, x2: x + NOTE_WIDTH / 2 + width3, y2: y + NOTE_HEIGHT / 2 + height2 }
 
             return <>
-
-                <text x={Math.min(up.x1, down.x1) + (Math.max(up.x2, down.x2) - Math.min(up.x1, down.x1)) / 2} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}</text>
+                <text x={Math.min(up.x1, down.x1) + (Math.max(up.x2, down.x2) - Math.min(up.x1, down.x1)) / 2} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}'</text>
 
                 <line {...up} {...style} />
                 <line {...down} {...style} />
@@ -213,22 +229,22 @@ const Key = ({ rootNote }: { rootNote: number }) => {
             </select>
         </div>
 
-        <div style={{ display: "flex", gap: "20px", alignItems: "center", height: 44 }}>
+        <div style={{ display: "flex", gap: "16px", alignItems: "center", height: 44 }}>
             {SCALES[scaleName].map((m, index) => <div key={m} style={{ display: "flex", gap: "5px", alignItems: "center", flexDirection: "column" }}>
                 <div onClick={() =>
                     setSelectedChordIndex(selectedChordIndex === index ? undefined : index)
                 } style={{
-                    width: 40,
-                    height: 40,
+                    width: 56,
+                    height: 36,
                     cursor: "pointer",
-                    backgroundColor: colors[m],
-                    border: selectedChordIndex === index ? "2px solid green" : "none",
-                    borderRadius: "100%",
+                    [selectedChordIndex === index ? "backgroundColor" : "color"]: colors[m],
+                    border: `0.5px solid ${colors[m]}`,
+                    borderRadius: "16px",
                     alignItems: "center",
                     justifyContent: "center",
                     display: "flex"
                 }}>
-                    {notes[(rootNote + m) % notes.length]}
+                    {formatChord(index, SCALES[scaleName], notes[(rootNote + m) % notes.length])}
                 </div>
                 {<span style={{ fontSize: "16px", lineHeight: "16px" }}>{caged ? caged[index] : `\b`}</span>}
             </div>
