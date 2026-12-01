@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { SCALES, getNotes, SOLMISATION, colors, TUNING, RELATION, NOTES_h } from "../music";
-import { arr, random } from "../utils";
+import { arr } from "../utils";
 import { NOTE_GAP_VERTICAL, NOTE_GAP_HORIZONTAL, NOTE_WIDTH, NOTE_HEIGHT } from "./layout";
 import PentatonicBox from "./PentatonicBox";
 
-const CAGED = "CAGED".split("")
 const NUMERATION = [" ", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV"]
 
 enum NoteDisplay {
@@ -38,6 +37,7 @@ const formatChord = (i: number, scale: number[], note: string) => {
     }
 }
 
+
 const getMeshBoxes = (rootNote: number, tuning: keyof typeof TUNING, scale: keyof typeof SCALES) => {
     const minorPentatonicBoxes = [4, 5, 1, 2, 3] as const;
     const majorPentatonicBoxes = [5, 1, 2, 3, 4] as const;
@@ -58,11 +58,14 @@ const getMeshBoxes = (rootNote: number, tuning: keyof typeof TUNING, scale: keyo
     })).filter(({ kind }) => typeof kind === "number")
 }
 
+
+
 const Key = ({ rootNote }: { rootNote: number }) => {
     const [selectedChordIndex, setSelectedChordIndex] = useState<number | undefined>();
     const [noteDisplay, setNoteDisplay] = useState(NoteDisplay.Note)
     const [meshDisplay, setMeshDisplay] = useState(MeshDisplay.MeshHalf)
     const [scaleName, setScaleName] = useState<keyof typeof SCALES>("major")
+    const [fullScreen, setFullScreen] = useState(false)
     const [tuning, setTuning] = useState<keyof typeof TUNING>("standard E")
 
     const chordIndexes = typeof selectedChordIndex === "number" ? [0, 2, 4].map((mod) =>
@@ -71,7 +74,6 @@ const Key = ({ rootNote }: { rootNote: number }) => {
         : undefined;
 
     const notes = getNotes(rootNote, scaleName);
-    const [caged, setCaged] = useState<undefined | string[]>()
 
     const boxes =
         MeshDisplay.MeshFull === meshDisplay ? getMeshBoxes(rootNote, tuning, scaleName) :
@@ -105,8 +107,8 @@ const Key = ({ rootNote }: { rootNote: number }) => {
             </select>
         </div>
 
-        <div style={{ display: "flex", gap: "16px", alignItems: "center", height: 44 }}>
-            {SCALES[scaleName].map((m, index) => <div key={m} style={{ display: "flex", gap: "5px", alignItems: "center", flexDirection: "column" }}>
+        <div style={{ display: "flex", gap: 16, alignItems: "center", height: 44 }}>
+            {SCALES[scaleName].map((m, index) => <div key={m} style={{ display: "flex", gap: 5, alignItems: "center" }}>
                 <div onClick={() =>
                     setSelectedChordIndex(selectedChordIndex === index ? undefined : index)
                 } style={{
@@ -115,125 +117,120 @@ const Key = ({ rootNote }: { rootNote: number }) => {
                     cursor: "pointer",
                     [selectedChordIndex === index ? "backgroundColor" : "color"]: colors[m],
                     border: `0.5px solid ${colors[m]}`,
-                    borderRadius: "16px",
+                    borderRadius: 16,
                     alignItems: "center",
                     justifyContent: "center",
                     display: "flex"
                 }}>
                     {formatChord(index, SCALES[scaleName], notes[(rootNote + m) % notes.length])}
                 </div>
-                {<span style={{ fontSize: "16px", lineHeight: "16px" }}>{caged ? caged[index] : `\b`}</span>}
             </div>
             )}
+        </div>
 
-            <button onClick={() =>
-                setCaged(SCALES[scaleName].map(() => random(CAGED)))
-            } style={{
-                background: "none", color: "inherit", border: "none", cursor: "pointer",
-            }}>caged 🔀
-            </button>
+        <div style={fullScreen ? { height: "100vh", width: "100vw", display: "flex", justifyContent: "center", alignItems: "center", position: "fixed", backgroundColor: "white" } : {}}>
+            <div style={{ display: "flex", gap: 10, flexDirection: "column", }}>
+                <div className='barNumContainer' style={{ display: "flex", gap: 16 }}>
+                    {NUMERATION.map((_, i) => <div key={i} style={{
+                        width: 40,
+                        height: 40,
+                        alignItems: "center", justifyContent: "center", display: "flex"
+                    }}>
+                    </div>)}
+                </div>
 
-        </div >
+                <div style={{ position: "relative", display: "flex", overflow: "hidden", gap: NOTE_GAP_VERTICAL, flexDirection: "column", }}>
+                    {TUNING[tuning].map((s, i) => <div key={i} style={{
+                        display: "flex", gap: NOTE_GAP_HORIZONTAL, alignItems: "center", justifyContent: "center",
+                    }}>
+                        {NUMERATION.map((_, index) => {
+                            const noteIndex = (s + index) % notes.length;
+                            const i = (notes.length + noteIndex - rootNote) % notes.length;
+                            const scale_index = SCALES[scaleName].indexOf(i);
 
-        <div style={{ display: "flex", gap: "10px", flexDirection: "column", }}>
-            <div className='barNumContainer' style={{ display: "flex", gap: "16px" }}>
-                {NUMERATION.map((_, i) => <div key={i} style={{
-                    width: 40,
-                    height: 40,
-                    alignItems: "center", justifyContent: "center", display: "flex"
-                }}>
-                </div>)}
-            </div>
+                            const label = {
+                                [NoteDisplay.Solmisation]: SOLMISATION[i],
+                                [NoteDisplay.Number]: RELATION[i],
+                                [NoteDisplay.Note]: notes[noteIndex],
+                                [NoteDisplay.None]: "",
+                            }[noteDisplay]
 
-            <div style={{ position: "relative", display: "flex", overflow: "hidden", gap: `${NOTE_GAP_VERTICAL}px`, flexDirection: "column", }}>
-                {TUNING[tuning].map((s, i) => <div key={i} style={{
-                    display: "flex", gap: `${NOTE_GAP_HORIZONTAL}px`, alignItems: "center", justifyContent: "center",
-                }}>
-                    {NUMERATION.map((_, index) => {
-                        const noteIndex = (s + index) % notes.length;
-                        const i = (notes.length + noteIndex - rootNote) % notes.length;
-                        const scale_index = SCALES[scaleName].indexOf(i);
-
-                        const label = {
-                            [NoteDisplay.Solmisation]: SOLMISATION[i],
-                            [NoteDisplay.Number]: RELATION[i],
-                            [NoteDisplay.Note]: notes[noteIndex],
-                            [NoteDisplay.None]: "",
-                        }[noteDisplay]
-
-                        return <div key={index} style={{
-                            width: `${NOTE_WIDTH}px`,
-                            height: `${NOTE_HEIGHT}px`,
-                            opacity: chordIndexes?.includes(scale_index) || !chordIndexes ? "100%" : "20%",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            display: "flex",
-                            borderRadius: 16
-                        }}>
-                            {scale_index !== -1 ?
-                                <div style={{
-                                    border: scale_index === 0 ? "1px solid black" : "none",
-                                    borderRadius: "100%",
-                                    padding: "2px"
-                                }}>
+                            return <div key={index} style={{
+                                width: NOTE_WIDTH,
+                                height: NOTE_HEIGHT,
+                                opacity: chordIndexes?.includes(scale_index) || !chordIndexes ? "100%" : "20%",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                display: "flex",
+                                borderRadius: 16
+                            }}>
+                                {scale_index !== -1 &&
                                     <div style={{
-                                        backgroundColor: meshDisplay === MeshDisplay.None ? colors[SCALES[scaleName][scale_index]] : "black",
-                                        color: "white",
-                                        height: "12px", aspectRatio: "1 / 1", borderRadius: "100%", fontSize: "8px", display: "flex", justifyContent: "center", alignItems: "center"
+                                        border: scale_index === 0 ? "1px solid black" : "none",
+                                        borderRadius: "100%",
+                                        padding: 2
                                     }}>
-                                        {label}
+                                        <div style={{
+                                            backgroundColor: meshDisplay === MeshDisplay.None ? colors[SCALES[scaleName][scale_index]] : "black",
+                                            color: "white",
+                                            height: "12px", aspectRatio: "1 / 1", borderRadius: "100%", fontSize: "8px", display: "flex", justifyContent: "center", alignItems: "center"
+                                        }}>
+                                            {label}
+                                        </div>
                                     </div>
-                                </div>
-                                : ""}
-                        </div>
-                    })}
-                </div>)}
+                                }
+                            </div>
+                        })}
+                    </div>)}
 
-                <svg style={{ width: "100%", zIndex: -1, height: "100%", position: "absolute", top: 0, left: 0 }} role="img" >
-                    {TUNING[tuning].map((_, i) => <line
-                        x1={0}
-                        y1={i * (NOTE_HEIGHT + NOTE_GAP_VERTICAL) + NOTE_HEIGHT / 2}
-                        x2="100%"
-                        y2={i * (NOTE_HEIGHT + NOTE_GAP_VERTICAL) + NOTE_HEIGHT / 2}
-                        stroke="#deb887"
-                        fill="none"
-                        strokeWidth={(i + 1) * 0.6}
-                    />)}
+                    <svg style={{ width: "100%", zIndex: -1, height: "100%", position: "absolute", top: 0, left: 0 }} role="img" >
+                        {NUMERATION.map((_, i) => <line
+                            x1={(i + 2) * (NOTE_WIDTH) + (i + 1) * NOTE_GAP_HORIZONTAL + NOTE_GAP_HORIZONTAL / 2}
+                            y1={NOTE_HEIGHT / 2}
+                            x2={(i + 2) * (NOTE_WIDTH) + (i + 1) * NOTE_GAP_HORIZONTAL + NOTE_GAP_HORIZONTAL / 2}
+                            y2={"100%"}
+                            stroke="#deb887"
+                            fill="none"
+                            strokeWidth="1"
+                        />)}
 
-                    {NUMERATION.map((_, i) => <line
-                        x1={(i + 2) * (NOTE_WIDTH) + (i + 1) * NOTE_GAP_HORIZONTAL + NOTE_GAP_HORIZONTAL / 2}
-                        y1={NOTE_HEIGHT / 2}
-                        x2={(i + 2) * (NOTE_WIDTH) + (i + 1) * NOTE_GAP_HORIZONTAL + NOTE_GAP_HORIZONTAL / 2}
-                        y2={"100%"}
-                        stroke="#deb887"
-                        fill="none"
-                        strokeWidth="1"
-                    />)}
+                        <line
+                            x1={NOTE_WIDTH + NOTE_GAP_HORIZONTAL / 2}
+                            y1={0}
+                            x2={NOTE_WIDTH + NOTE_GAP_HORIZONTAL / 2}
+                            y2={"100%"}
+                            stroke="#deb887"
+                            fill="none"
+                            strokeWidth="2"
+                        />
 
-                    <line
-                        x1={NOTE_WIDTH + NOTE_GAP_HORIZONTAL / 2}
-                        y1={0}
-                        x2={NOTE_WIDTH + NOTE_GAP_HORIZONTAL / 2}
-                        y2={"100%"}
-                        stroke="#deb887"
-                        fill="none"
-                        strokeWidth="2"
-                    />
+                        {boxes.map((props, i) => <PentatonicBox key={i} {...props} />)}
 
-                    {boxes.map((props, i) => <PentatonicBox key={i} {...props} />)}
-                </svg>
-            </div>
+                        {TUNING[tuning].map((_, i) => <line
+                            x1={0}
+                            y1={i * (NOTE_HEIGHT + NOTE_GAP_VERTICAL) + NOTE_HEIGHT / 2}
+                            x2="100%"
+                            y2={i * (NOTE_HEIGHT + NOTE_GAP_VERTICAL) + NOTE_HEIGHT / 2}
+                            stroke="#deb887"
+                            fill="none"
+                            strokeWidth={(i + 1) * 0.6}
+                        />)}
+                    </svg>
+                </div>
 
-            <div style={{ display: "flex", gap: "16px" }}>
-                {NUMERATION.map((key) => <span key={key} style={{
-                    width: 40,
-                    height: 40,
-                    alignItems: "center", justifyContent: "center", display: "flex"
-                }}>
-                    {key}
-                </span>)}
-            </div>
-        </div >
+                <div style={{ display: "flex", gap: 16 }}>
+                    {NUMERATION.map((key, index) => <span key={key} style={{
+                        width: 40,
+                        height: 40,
+                        alignItems: "center", justifyContent: "center", display: "flex"
+                    }}>
+                        {(index === 0) ? <button onClick={() => setFullScreen((prev) => !prev)}>⎚</button> : key}
+                    </span>)}
+                </div>
+            </div >
+        </div>
+
+
     </>
 }
 export default Key;
