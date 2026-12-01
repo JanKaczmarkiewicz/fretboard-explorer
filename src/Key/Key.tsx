@@ -1,14 +1,17 @@
 import { useState } from "react";
-import { SCALES, getNotes, SOLMISATION, colors, TUNING, RELATION, NOTES_h } from "./music";
-import { arr, random } from "./utils";
+import { SCALES, getNotes, SOLMISATION, colors, TUNING, RELATION, NOTES_h } from "../music";
+import { arr, random } from "../utils";
+import { NOTE_GAP_VERTICAL, NOTE_GAP_HORIZONTAL, NOTE_WIDTH, NOTE_HEIGHT } from "./layout";
+import PentatonicBox from "./PentatonicBox";
 
 const CAGED = "CAGED".split("")
-const BARS = arr(16);
+const NUMERATION = [" ", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV"]
 
 enum NoteDisplay {
     Solmisation,
     Number,
     Note,
+    None
 }
 
 enum MeshDisplay {
@@ -17,10 +20,6 @@ enum MeshDisplay {
     MeshFull,
 }
 
-const NOTE_WIDTH = 40;
-const NOTE_HEIGHT = 24;
-const NOTE_GAP_HORIZONTAL = 16;
-const NOTE_GAP_VERTICAL = 10;
 
 const formatChord = (i: number, scale: number[], note: string) => {
     const getScale = (n: number) => scale[n] ?? scale[n % scale.length] + NOTES_h.length
@@ -39,119 +38,6 @@ const formatChord = (i: number, scale: number[], note: string) => {
     }
 }
 
-const PentatonicBox = ({ kind, x: xIndex, y: yIndex, tilted = false
-}: { kind: 1 | 2 | 3 | 4 | 5, x: number, y: number, tilted?: boolean }) => {
-    const { x, y } = {
-        x: xIndex * (NOTE_WIDTH + NOTE_GAP_HORIZONTAL),
-        y: yIndex * (NOTE_HEIGHT + NOTE_GAP_VERTICAL)
-    }
-
-    const style = {
-        stroke: "#deb887", fill: "none", strokeWidth: "0.5"
-    }
-
-    const height2 = NOTE_HEIGHT * 2 + NOTE_GAP_VERTICAL - NOTE_HEIGHT;
-    const width2 = NOTE_WIDTH * 2 + NOTE_GAP_HORIZONTAL * 1 - NOTE_WIDTH;
-    const width3 = NOTE_WIDTH * 3 + NOTE_GAP_HORIZONTAL * 2 - NOTE_WIDTH;
-    const width4 = NOTE_WIDTH * 4 + NOTE_GAP_HORIZONTAL * 3 - NOTE_WIDTH;
-
-    if (tilted) {
-        if (kind === 1) {
-            let up = { x1: x + NOTE_WIDTH / 2, y1: y + NOTE_HEIGHT / 2, x2: x + NOTE_WIDTH / 2 + width3, y2: y + NOTE_HEIGHT / 2 }
-            let down = { x1: x + NOTE_WIDTH / 2 - (NOTE_WIDTH + NOTE_GAP_HORIZONTAL), y1: y + NOTE_HEIGHT / 2 + height2, x2: x + NOTE_WIDTH / 2 + width3, y2: y + NOTE_HEIGHT / 2 + height2 }
-
-            return <>
-                <text x={Math.min(up.x1, down.x1) + (Math.max(up.x2, down.x2) - Math.min(up.x1, down.x1)) / 2 + 15} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}'</text>
-
-                <line {...up} {...style} />
-                <line {...down} {...style} />
-                <line x1={up.x1} y1={up.y1} x2={down.x1} y2={down.y1} {...style} />
-                <line x1={up.x2} y1={up.y2} x2={down.x2} y2={down.y2} {...style} />
-            </>
-        } else if (kind === 2) {
-            let up = { x1: x + NOTE_WIDTH / 2, y1: y + NOTE_HEIGHT / 2, x2: x + NOTE_WIDTH / 2 + width4, y2: y + NOTE_HEIGHT / 2 }
-            let down = { x1: x + NOTE_WIDTH / 2, y1: y + NOTE_HEIGHT / 2 + height2, x2: x + NOTE_WIDTH / 2 + width3, y2: y + NOTE_HEIGHT / 2 + height2 }
-
-            return <>
-                <text x={Math.min(up.x1, down.x1) + (Math.max(up.x2, down.x2) - Math.min(up.x1, down.x1)) / 2 - 15} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}'</text>
-
-                <line {...up} {...style} />
-                <line {...down} {...style} />
-                <line x1={up.x1} y1={up.y1} x2={down.x1} y2={down.y1} {...style} />
-                <line x1={up.x2} y1={up.y2} x2={down.x2} y2={down.y2} {...style} />
-            </>
-        }
-        else if (kind === 3 || kind === 5) {
-            let up = { x1: x + NOTE_WIDTH / 2, y1: y + NOTE_HEIGHT / 2, x2: x + NOTE_WIDTH / 2 + width3, y2: y + NOTE_HEIGHT / 2 }
-            let down = { x1: x + NOTE_WIDTH / 2 - (NOTE_WIDTH + NOTE_GAP_HORIZONTAL), y1: y + NOTE_HEIGHT / 2 + height2, x2: x + NOTE_WIDTH / 2 + width2, y2: y + NOTE_HEIGHT / 2 + height2 }
-
-            return <>
-                <text x={Math.min(up.x1, down.x1) + (Math.max(up.x2, down.x2) - Math.min(up.x1, down.x1)) / 2} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}'</text>
-
-                <line {...up} {...style} />
-                <line {...down} {...style} />
-                <line x1={up.x1} y1={up.y1} x2={down.x1} y2={down.y1} {...style} />
-                <line x1={up.x2} y1={up.y2} x2={down.x2} y2={down.y2} {...style} />
-            </>
-        }
-        else if (kind === 4) {
-            let up = { x1: x + NOTE_WIDTH / 2, y1: y + NOTE_HEIGHT / 2, x2: x + NOTE_WIDTH / 2 + width4, y2: y + NOTE_HEIGHT / 2 }
-            let down = { x1: x + NOTE_WIDTH / 2 - (NOTE_WIDTH + NOTE_GAP_HORIZONTAL), y1: y + NOTE_HEIGHT / 2 + height2, x2: x + NOTE_WIDTH / 2 + width3, y2: y + NOTE_HEIGHT / 2 + height2 }
-
-            return <>
-                <text x={Math.min(up.x1, down.x1) + (Math.max(up.x2, down.x2) - Math.min(up.x1, down.x1)) / 2} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}'</text>
-
-                <line {...up} {...style} />
-                <line {...down} {...style} />
-                <line x1={up.x1} y1={up.y1} x2={down.x1} y2={down.y1} {...style} />
-                <line x1={up.x2} y1={up.y2} x2={down.x2} y2={down.y2} {...style} />
-            </>
-        }
-
-    } else {
-        if (kind === 1) {
-            let up = { x1: x + NOTE_WIDTH / 2, y1: y + NOTE_HEIGHT / 2, x2: x + NOTE_WIDTH / 2 + width3, y2: y + NOTE_HEIGHT / 2 }
-            let down = { x1: x + NOTE_WIDTH / 2, y1: y + NOTE_HEIGHT / 2 + height2, x2: x + NOTE_WIDTH / 2 + width4, y2: y + NOTE_HEIGHT / 2 + height2 }
-
-            return <>
-                <text x={Math.min(up.x1, down.x1) + (Math.max(up.x2, down.x2) - Math.min(up.x1, down.x1)) / 2 - 15} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}</text>
-
-                <line {...up} {...style} />
-                <line {...down} {...style} />
-                <line x1={up.x1} y1={up.y1} x2={down.x1} y2={down.y1} {...style} />
-                <line x1={up.x2} y1={up.y2} x2={down.x2} y2={down.y2} {...style} />
-            </>
-        } else if (kind === 2) {
-            let up = { x1: x + NOTE_WIDTH / 2, y1: y + NOTE_HEIGHT / 2, x2: x + NOTE_WIDTH / 2 + width4, y2: y + NOTE_HEIGHT / 2 }
-            let down = { x1: x + NOTE_WIDTH / 2 + (NOTE_WIDTH + NOTE_GAP_HORIZONTAL), y1: y + NOTE_HEIGHT / 2 + height2, x2: x + NOTE_WIDTH / 2 + width4, y2: y + NOTE_HEIGHT / 2 + height2 }
-
-            return <>
-                <text x={Math.min(up.x1, down.x1) + (Math.max(up.x2, down.x2) - Math.min(up.x1, down.x1)) / 2 + 15} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}</text>
-
-                <line {...up} {...style} />
-                <line {...down} {...style} />
-                <line x1={up.x1} y1={up.y1} x2={down.x1} y2={down.y1} {...style} />
-                <line x1={up.x2} y1={up.y2} x2={down.x2} y2={down.y2} {...style} />
-            </>
-        }
-        else if (kind === 3 || kind === 5) {
-            return <>
-                <text x={x + NOTE_WIDTH / 2 + width3 / 2} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}</text>
-                <rect x={x + NOTE_WIDTH / 2} y={y + NOTE_HEIGHT / 2} width={width3} height={height2} {...style} />
-            </>
-        }
-        else if (kind === 4) {
-            return <>
-                <text x={x + NOTE_WIDTH / 2 + width4 / 2} y={y + NOTE_HEIGHT + NOTE_GAP_VERTICAL} fill="white">{kind}</text>
-                <rect x={x + NOTE_WIDTH / 2} y={y + NOTE_HEIGHT / 2} width={width4} height={height2} {...style} />
-            </>
-        }
-    }
-
-    return <></>
-}
-
-
 const getMeshBoxes = (rootNote: number, tuning: keyof typeof TUNING, scale: keyof typeof SCALES) => {
     const minorPentatonicBoxes = [4, 5, 1, 2, 3] as const;
     const majorPentatonicBoxes = [5, 1, 2, 3, 4] as const;
@@ -164,14 +50,13 @@ const getMeshBoxes = (rootNote: number, tuning: keyof typeof TUNING, scale: keyo
     })[scale];
 
     const SHIFT_BEFORE_START = 2;
-    return TUNING[tuning].slice(0, -1).flatMap((s, y) => BARS.concat(arr(SHIFT_BEFORE_START)).map((_, index) => {
+    return TUNING[tuning].slice(0, -1).flatMap((s, y) => NUMERATION.map(() => 0).concat(arr(SHIFT_BEFORE_START)).map((_, index) => {
         const noteIndex = (s - SHIFT_BEFORE_START + index) % NOTES_h.length;
         const i = (NOTES_h.length + noteIndex - rootNote) % NOTES_h.length;
         const scale_index = pentatonicScale.indexOf(i);
         return { x: index - SHIFT_BEFORE_START, y, kind: boxesKind[scale_index], tilted: y === 1 }
     })).filter(({ kind }) => typeof kind === "number")
 }
-
 
 const Key = ({ rootNote }: { rootNote: number }) => {
     const [selectedChordIndex, setSelectedChordIndex] = useState<number | undefined>();
@@ -184,15 +69,6 @@ const Key = ({ rootNote }: { rootNote: number }) => {
         (selectedChordIndex + mod) % SCALES[scaleName].length
     )
         : undefined;
-
-    const barsIndications = <div className='barNumContainer' style={{ display: "flex", gap: "16px" }}>
-        {BARS.map((key) => <div key={key} style={{
-            width: 40,
-            height: 40,
-            alignItems: "center", justifyContent: "center", display: "flex"
-        }}>
-        </div>)}
-    </div>
 
     const notes = getNotes(rootNote, scaleName);
     const [caged, setCaged] = useState<undefined | string[]>()
@@ -260,13 +136,20 @@ const Key = ({ rootNote }: { rootNote: number }) => {
         </div >
 
         <div style={{ display: "flex", gap: "10px", flexDirection: "column", }}>
-            {barsIndications}
+            <div className='barNumContainer' style={{ display: "flex", gap: "16px" }}>
+                {NUMERATION.map((_, i) => <div key={i} style={{
+                    width: 40,
+                    height: 40,
+                    alignItems: "center", justifyContent: "center", display: "flex"
+                }}>
+                </div>)}
+            </div>
 
             <div style={{ position: "relative", display: "flex", overflow: "hidden", gap: `${NOTE_GAP_VERTICAL}px`, flexDirection: "column", }}>
                 {TUNING[tuning].map((s, i) => <div key={i} style={{
                     display: "flex", gap: `${NOTE_GAP_HORIZONTAL}px`, alignItems: "center", justifyContent: "center",
                 }}>
-                    {BARS.map((index) => {
+                    {NUMERATION.map((_, index) => {
                         const noteIndex = (s + index) % notes.length;
                         const i = (notes.length + noteIndex - rootNote) % notes.length;
                         const scale_index = SCALES[scaleName].indexOf(i);
@@ -274,25 +157,59 @@ const Key = ({ rootNote }: { rootNote: number }) => {
                         const label = {
                             [NoteDisplay.Solmisation]: SOLMISATION[i],
                             [NoteDisplay.Number]: RELATION[i],
-                            [NoteDisplay.Note]: notes[noteIndex]
+                            [NoteDisplay.Note]: notes[noteIndex],
+                            [NoteDisplay.None]: "",
                         }[noteDisplay]
 
                         return <div key={index} style={{
                             width: `${NOTE_WIDTH}px`,
                             height: `${NOTE_HEIGHT}px`,
                             opacity: chordIndexes?.includes(scale_index) || !chordIndexes ? "100%" : "20%",
-                            backgroundColor: colors[SCALES[scaleName][scale_index]],
                             alignItems: "center",
                             justifyContent: "center",
                             display: "flex",
                             borderRadius: 16
                         }}>
-                            {scale_index !== -1 ? label : ""}
+                            {scale_index !== -1 ?
+                                <div style={{
+                                    border: scale_index === 0 ? "1px solid black" : "none",
+                                    borderRadius: "100%",
+                                    padding: "2px"
+                                }}>
+                                    <div style={{
+                                        backgroundColor: meshDisplay === MeshDisplay.None ? colors[SCALES[scaleName][scale_index]] : "black",
+                                        color: "white",
+                                        height: "12px", aspectRatio: "1 / 1", borderRadius: "100%", fontSize: "8px", display: "flex", justifyContent: "center", alignItems: "center"
+                                    }}>
+                                        {label}
+                                    </div>
+                                </div>
+                                : ""}
                         </div>
                     })}
                 </div>)}
 
                 <svg style={{ width: "100%", zIndex: -1, height: "100%", position: "absolute", top: 0, left: 0 }} role="img" >
+                    {TUNING[tuning].map((_, i) => <line
+                        x1={0}
+                        y1={i * (NOTE_HEIGHT + NOTE_GAP_VERTICAL) + NOTE_HEIGHT / 2}
+                        x2="100%"
+                        y2={i * (NOTE_HEIGHT + NOTE_GAP_VERTICAL) + NOTE_HEIGHT / 2}
+                        stroke="#deb887"
+                        fill="none"
+                        strokeWidth={(i + 1) * 0.6}
+                    />)}
+
+                    {NUMERATION.map((_, i) => <line
+                        x1={(i + 2) * (NOTE_WIDTH) + (i + 1) * NOTE_GAP_HORIZONTAL + NOTE_GAP_HORIZONTAL / 2}
+                        y1={NOTE_HEIGHT / 2}
+                        x2={(i + 2) * (NOTE_WIDTH) + (i + 1) * NOTE_GAP_HORIZONTAL + NOTE_GAP_HORIZONTAL / 2}
+                        y2={"100%"}
+                        stroke="#deb887"
+                        fill="none"
+                        strokeWidth="1"
+                    />)}
+
                     <line
                         x1={NOTE_WIDTH + NOTE_GAP_HORIZONTAL / 2}
                         y1={0}
@@ -307,7 +224,15 @@ const Key = ({ rootNote }: { rootNote: number }) => {
                 </svg>
             </div>
 
-            {barsIndications}
+            <div style={{ display: "flex", gap: "16px" }}>
+                {NUMERATION.map((key) => <span key={key} style={{
+                    width: 40,
+                    height: 40,
+                    alignItems: "center", justifyContent: "center", display: "flex"
+                }}>
+                    {key}
+                </span>)}
+            </div>
         </div >
     </>
 }

@@ -36,7 +36,7 @@ export const getNotes = (note: number, scale: keyof typeof SCALES) => {
 
 
 
-export const colors = arr(NOTES_b.length).map((i) => `hsl(${(i / NOTES_b.length * (360))}, 55%, 40%)`)
+export const colors = arr(NOTES_b.length).map((i) => `hsl(${(i / NOTES_b.length * (360))}, 75%, 60%)`)
 
 export const TUNING = {
     "standard E": [7, 2, 10, 5, 0, 7],

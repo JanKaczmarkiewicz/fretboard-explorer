@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import './App.css';
 import { NOTES_b } from './music';
-import Key from './Key';
+import Key from './Key/Key';
 import Quiz from './Quiz';
 import Quiz1 from './Quiz1';
 
